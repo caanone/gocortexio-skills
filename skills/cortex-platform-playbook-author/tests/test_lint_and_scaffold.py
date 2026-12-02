@@ -1220,7 +1220,7 @@ def _producer_doc(producer, read_path):
 
 
 class TestProducersTheLinterNowSees(unittest.TestCase):
-    """Four ways a task writes context with no output declaration.
+    """Four ways a task writes context with no output declaration, and one that does not.
 
     Walking operands without these would have newly failed 18 working upstream playbooks on
     reads these producers satisfy, so they ship in the same release. Each test has a control:
@@ -1256,6 +1256,19 @@ class TestProducersTheLinterNowSees(unittest.TestCase):
                            "values": {"simple": "a,b"}}}
         self.assertNotIn("ERR-015", self._read_codes(_producer_doc(script, "Run.Second")))
         self.assertIn("ERR-015", self._read_codes(_producer_doc(script, "Elsewhere.Second")))
+
+    def test_set_grid_field_key_is_not_a_producer(self):
+        """The reverse case. SetGridField has no `key` argument and writes a grid field, not
+        context, yet the linter read its `key` as a path it writes. A stray `key: Foo` on it
+        must leave a later read of Foo unresolved; the same read after a Set is the control."""
+        grid = {"type": "regular", "name": "Fill the grid", "description": "d",
+                "script": "SetGridField",
+                "args": {"grid_id": {"simple": "examplegrid"}, "columns": {"simple": "a,b"},
+                         "context_path": {"simple": "Rows"}, "key": {"simple": "Foo"}}}
+        self.assertIn("ERR-015", self._read_codes(_producer_doc(grid, "Foo")))
+        setter = {"type": "regular", "name": "Keep it", "description": "d",
+                  "script": "Set", "args": {"key": {"simple": "Foo"}, "value": {"simple": "x"}}}
+        self.assertNotIn("ERR-015", self._read_codes(_producer_doc(setter, "Foo")))
 
     def test_a_sub_playbook_named_by_id_alone_is_an_unresolvable_producer(self):
         """271 corpus playbook tasks carry playbookId and no playbookName."""

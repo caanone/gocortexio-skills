@@ -896,7 +896,11 @@ def lint(path, playbook_names=None):
         # writes its answers under its form's title. Neither is visible in
         # any output declaration, and a checker blind to them reports a large
         # slice of perfectly good content as referencing nothing.
-        if sname in ("Set", "SetAndHandleEmpty", "SetGridField"):
+        if sname in ("Set", "SetAndHandleEmpty"):
+            # SetGridField used to be read here too. It has no 'key' argument and writes a grid
+            # field, not a context key (the index records its arguments as columns, context_path,
+            # grid_id, keys, keys_from_nested, overwrite, sort_by and unpack_nested_elements), so
+            # a stray 'key' on it named a path nothing writes and hid the read of it.
             key_arg = args.get("key")
             if isinstance(key_arg, dict):
                 literal = key_arg.get("simple")
