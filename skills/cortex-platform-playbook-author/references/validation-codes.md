@@ -38,6 +38,8 @@ Where a check corresponds to a demisto-sdk validator the identifier is given, so
 | ERR-021 | Duplicate `taskid` across tasks | |
 | ERR-022 | Task type is not in the schema enum | |
 | ERR-023 | Automation is deprecated | |
+| ERR-024 | Data-collection task has no form, which the platform refuses at upload | |
+| ERR-025 | Task declares an errorPath and has no `#error#` branch, so the error route lands nowhere | |
 
 ## Warnings
 
@@ -58,11 +60,10 @@ Where a check corresponds to a demisto-sdk validator the identifier is given, so
 | WARN-013 | Input has no default that resolves to anything, so it is empty unless a caller supplies it | |
 | WARN-014 | Issue-side field name cannot be verified offline | |
 | WARN-015 | Playbook declares an output that no task in it produces | |
+| WARN-016 | Command exists but its arguments and outputs are not in the shipped index | |
 | WARN-017 | Issue field name carries an XDM path that has not been flattened | |
 | WARN-018 | Issue field name is an `alert_fields` address key or `xdmsourceipv6`, the kind of name seen not to resolve on one pack's issues | |
 | WARN-019 | Condition task declares an error route; a condition's error route was seen not to be taken (one tenant, one run) | |
-| ERR-024 | Data-collection task has no form, which the platform refuses at upload | |
-| ERR-025 | Task declares an errorPath and has no `#error#` branch, so the error route lands nowhere | |
 
 ## Notes on the ones that need judgement
 

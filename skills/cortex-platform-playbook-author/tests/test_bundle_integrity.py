@@ -12,6 +12,8 @@
     forbids both.
   - Every reference file linked from SKILL.md exists.
   - No `playbook_tasks` query printed in a page names `issue_id`.
+  - The tables in references/validation-codes.md list every code in the
+    linter's CODES once, each under the table for its own severity.
 """
 
 from __future__ import annotations
@@ -194,6 +196,37 @@ class TestRunHistoryQueries(unittest.TestCase):
                                         f"{rel} prints a playbook_tasks query naming issue_id; "
                                         "the dataset has none, use entity_id")
         self.assertGreater(seen, 0, "found no playbook_tasks query, so the guard checked nothing")
+
+
+class TestCodesTable(unittest.TestCase):
+    """references/validation-codes.md and the linter's CODES must agree.
+
+    The page calls the linter the source of truth, but nothing read the tables, and they
+    drifted: WARN-016 had no row, and ERR-024 and ERR-025 sat in the Warnings table. Each
+    code now needs exactly one row, under the table its severity prefix names.
+    """
+
+    TABLES = {"Errors": "ERR-", "Warnings": "WARN-"}
+
+    def _rows(self, heading):
+        text = read_text("references/validation-codes.md")
+        match = re.search(rf"^## {heading}\n(.*?)(?=^## )", text, re.M | re.S)
+        self.assertIsNotNone(match, f"validation-codes.md has no '## {heading}' section")
+        return re.findall(r"^\|\s*([A-Z]+-\d+)\s*\|", match.group(1), re.M)
+
+    def test_every_code_has_a_severity_table(self):
+        prefixes = tuple(self.TABLES.values())
+        for code in lint_playbook.CODES:
+            with self.subTest(code=code):
+                self.assertTrue(code.startswith(prefixes), f"{code} has no table to sit in")
+
+    def test_each_table_lists_exactly_the_codes_of_its_severity(self):
+        for heading, prefix in self.TABLES.items():
+            with self.subTest(table=heading):
+                expected = sorted(c for c in lint_playbook.CODES if c.startswith(prefix))
+                self.assertEqual(sorted(self._rows(heading)), expected,
+                                 f"the {heading} table and the linter's {prefix} codes "
+                                 "have drifted")
 
 
 class TestReferenceLinks(unittest.TestCase):
