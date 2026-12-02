@@ -61,7 +61,7 @@ Titles are worth using. They are the only structure a reader gets in a long play
 
 Runs one of:
 
-- An integration command: `task.script: '|||xdr-get-endpoints'` with `iscommand: true`. The empty brand before `|||` lets any enabled integration providing the command serve it.
+- An integration command: `task.script: '|||xdr-get-endpoints'` with `iscommand: true`. The brand goes before `|||`, and here it is empty. What a brand, or no brand, selects is set out below the example.
 - A server Builtin: `task.script: 'Builtin|||setIncident'`.
 - An automation: `task.scriptName: 'IsIntegrationAvailable'`, or the bare `task.script: 'Set'` form.
 - Nothing. A task with no script is a manual task: the playbook pauses until an analyst completes it. This is how an approval gate is written without a data-collection form.
@@ -76,6 +76,10 @@ scriptarguments:
   comment:
     simple: Blocked by the Malware Response playbook
 ```
+
+The documented way to choose the instance that runs a command is an argument. The Cortex XSOAR 8 documentation page "Run commands in the CLI" lists, among the common arguments "available for every script run from the CLI", `using`, which "Selects which integration instance runs the command", and `using-brand`, which "Selects which integration runs the command. If the selected integration has multiple instances, the script may run multiple times. Use the using argument to select a single integration instance." `using-category` carries the same warning for a category of integrations. That is documentation only, not tested, and the page is written for Cortex XSOAR 8; that the Cortex Platform behaves the same is not established. In a playbook these go in `scriptarguments`, where the linter accepts `using` and `using-brand` on any command. To make a task run on one instance, give it `using`, bound to a playbook input rather than written as a literal, which is WARN-003.
+
+The page says nothing about the brand before `|||`, or about a command with no brand. That a brand there selects an integration as `using-brand` does, and so may run the command more than once when that integration has several instances, is REASONED, not observed. That an empty brand lets every enabled instance of every integration providing the command run it, rather than one of them, is REASONED from the same page and was not probed; on a tenant where one instance provides the command, the two readings cannot be told apart.
 
 ## condition
 
